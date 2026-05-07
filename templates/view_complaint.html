@@ -1,18 +1,78 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Complaint Details</title>
+    <meta charset="UTF-8">
+    <title>Complaint Details - SCC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7fe; padding: 40px; }
+        .details-card {
+            background: white;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header { border-bottom: 2px solid #eee; margin-bottom: 20px; padding-bottom: 10px; }
+        .data-group { margin-bottom: 15px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #888; margin-bottom: 5px; }
+        
+        /* Your Aesthetic: Flat & Non-Editable */
+        .info-box {
+            background-color: rgb(235, 235, 235); /* Your standard palette */
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #ffeeba; color: #856404; /* Pending style */
+        }
+        .btn-back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #cc0000;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body>
 
-<h2>Complaint #{{ complaint.id }}</h2>
+<div class="details-card">
+    <div class="header">
+        <h2>Complaint #{{ complaint['id'] }}</h2>
+    </div>
 
-<p><strong>Category:</strong> {{ complaint.category }}</p>
-<p><strong>Description:</strong> {{ complaint.description }}</p>
-<p><strong>Status:</strong> {{ complaint.status }}</p>
-<p><strong>Date:</strong> {{ complaint.date_posted }}</p>
+    <div class="data-group">
+        <label>Status</label>
+        <span class="status-badge">{{ complaint['status'] }}</span>
+    </div>
 
-<a href="{{ url_for('student_all_complaints') }}">Back</a>
+    <div class="data-group">
+        <label>Category</label>
+        <div class="info-box">{{ complaint['category'] }}</div>
+    </div>
+
+    <div class="data-group">
+        <label>Date Filed</label>
+        <div class="info-box">{{ complaint['date_posted'] }}</div>
+    </div>
+
+    <div class="data-group">
+        <label>Detailed Description</label>
+        <div class="info-box" style="min-height: 100px;">{{ complaint['description'] }}</div>
+    </div>
+
+    <a href="{{ url_for('student_all_complaints') }}" class="btn-back">← Back to List</a>
+</div>
 
 </body>
 </html>

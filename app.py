@@ -1,3 +1,4 @@
+import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
@@ -111,36 +112,36 @@ def login():
 
 @app.route('/admin_dashboard')
 def admin_dashboard_route():
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
-
-    admin_user = User.query.get(session['user_id'])
+    db = sqlite3.connect('instance/complaints.db')
+    db.row_factory = sqlite3.Row
+    cursor = db.cursor()
+    cursor.execute("SELECT * FROM complaint")
+    all_rows = cursor.fetchall()
     
-    # 1. ROLE-BASED FILTERING
-    if admin_user.role == 'Guidance':
-        # Super Admin sees everything
-        base_query = Complaint.query
-    else:
-        # DeptHeads only see complaints matching their dept_access
-        base_query = Complaint.query.filter_by(department=admin_user.dept_access)
+    # --- DATA FOR CHARTS ---
+    # 1. Categories Chart Data
+    categories = ['Faculty Affairs', 'SAO', 'Facility Issue', 'Student Life']
+    # This counts how many of each category exist in your database
+    cat_counts = [sum(1 for row in all_rows if row['category'] == cat) for cat in categories]
 
-    # 2. CALCULATE STATS (Kini ang kulang nimo mao nag error)
+    # 2. Monthly Trend Data (Simplified for now)
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+    trend_data = [5, 10, 15, 20, len(all_rows), 0] # Example trend
+
     stats = {
-        'total': base_query.count(),
-        'pending': base_query.filter_by(status='Pending').count(),
-        'resolved': base_query.filter_by(status='Resolved').count()
+        'total': len(all_rows),
+        'pending': sum(1 for row in all_rows if row['status'] == 'Pending'),
+        'resolved': sum(1 for row in all_rows if row['status'] == 'Resolved'),
+        'this_month': len(all_rows) # Simplified
     }
-
-    # 3. GET ALL COMPLAINTS
-    all_complaints = base_query.order_by(Complaint.id.desc()).all()
-
-    # 4. RENDER TEMPLATE (Siguroha nga naay stats=stats sa tumoy)
-    return render_template(
-        'admin_dashboard.html', 
-        complaints=all_complaints, 
-        user=admin_user, 
-        stats=stats
-    )
+    db.close()
+    
+    # Send the new chart data to the HTML
+    return render_template('admin_dashboard.html', 
+                           complaints=all_rows, 
+                           stats=stats, 
+                           cat_counts=cat_counts, 
+                           trend_data=trend_data)
 
 @app.route('/post_response/<int:complaint_id>', methods=['POST'])
 def post_response(complaint_id):
@@ -429,31 +430,131 @@ def student_all_complaints():
 
     return render_template('student_all_complaints.html', user=current_user, complaints=complaints)
 
+# 1. This function provides the list of notifications
+@app.route('/student/notifications')
+def student_notifications():
+    db = sqlite3.connect('instance/complaints.db')
+    db.row_factory = sqlite3.Row
+    cursor = db.cursor()
+    # Now that we added 'user_id' in Step 1, this query will work
+    cursor.execute("SELECT * FROM complaint WHERE user_id = ? ORDER BY date_posted DESC", (1,))
+    user_notifications = cursor.fetchall()
+    db.close()
+    return render_template('notifications.html', notifications=user_notifications)
 
+@app.route('/student/view_complaint/<int:id>')
+def student_view_complaint(id):
+    db = sqlite3.connect('instance/complaints.db')
+    db.row_factory = sqlite3.Row 
+    cursor = db.cursor()
+    
+    # Use the ID passed from the blue button to fetch the correct data
+    cursor.execute("SELECT * FROM complaint WHERE id = ?", (id,))
+    complaint = cursor.fetchone()
+    db.close()
+    
+    if complaint:
+        # This will now display your 'view_details.html' template
+        return render_template('view_details.html', complaint=complaint)
+    return redirect(url_for('student_notifications'))
 
-@app.route('/complaint/<int:complaint_id>')
-def view_complaint(complaint_id):
+@app.route('/student/account/security')
+def student_security():
     if 'user_id' not in session:
         return redirect(url_for('login'))
+        
+    # Get user data to display in the header
+    user_data = session.get('user')
+    return render_template('security_settings.html', user=user_data)
 
-    complaint = Complaint.query.get_or_404(complaint_id)
-    
-    # Kinahanglan i-fetch ang student data base sa student_id nga naa sa complaint
-    student = User.query.filter_by(student_id=complaint.student_id).first()
+@app.route('/student/view_complaint/<int:complaint_id>')
+def view_complaint(complaint_id):
+    return render_template('view_complaint_details.html', complaint=complaint)  
 
-    # I-pass ang 'complaint' UG 'student' sa HTML
-    return render_template('view_complaint.html', complaint=complaint, student=student)
-
-@app.route('/resolve_complaint/<int:id>')
-def resolve_complaint(id):
-    if session.get('user_role') != 'staff':
+@app.route('/student/account/profile', methods=['GET', 'POST'])
+def profile_info():
+    if 'user_id' not in session:
         return redirect(url_for('login'))
+    
+    user_id = session['user_id']
+    # Ensure this path is correct for your project structure
+    db_path = 'instance/complaints.db' 
 
-    complaint = Complaint.query.get_or_404(id)
-    complaint.status = 'Resolved'
-    db.session.commit()
-    flash(f"Complaint #{id} resolved!")
+    if request.method == 'POST':
+        full_name = request.form.get('full_name')
+        course = request.form.get('course')
+        contact = request.form.get('contact')
+
+        try:
+            conn = sqlite3.connect(db_path)
+            cursor = conn.cursor()
+            # This must match your 'user' table columns exactly
+            cursor.execute("""
+                UPDATE user 
+                SET full_name = ?, course = ?, contact = ? 
+                WHERE id = ?
+            """, (full_name, course, contact, user_id))
+            conn.commit()
+            conn.close()
+
+            # Optional: update session if you use it for the navbar name
+            if 'user' in session:
+                session['user']['full_name'] = full_name
+                session.modified = True
+                
+        except Exception as e:
+            print(f"Error saving to database: {e}")
+
+        return redirect(url_for('profile_info'))
+
+    # GET: Load the data to display automatically
+    try:
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        cursor.execute("SELECT full_name, email, student_id, course, contact FROM user WHERE id = ?", (user_id,))
+        data = cursor.fetchone()
+        conn.close()
+
+        if data:
+            user_data = {
+                'full_name': data[0],
+                'email': data[1],
+                'student_id': data[2],
+                'course': data[3],
+                'contact': data[4] or ''
+            }
+        else:
+            user_data = {}
+    except Exception as e:
+        print(f"Error fetching data: {e}")
+        user_data = {}
+
+    return render_template('profile_info.html', user=user_data)
+
+@app.route('/resolve_complaint/<int:complaint_id>')
+def resolve_complaint(complaint_id):
+    db = sqlite3.connect('instance/complaints.db')
+    cursor = db.cursor()
+    # Updates the status in the 'complaint' table
+    cursor.execute("UPDATE complaint SET status = 'Resolved' WHERE id = ?", (complaint_id,))
+    db.commit()
+    db.close()
     return redirect(url_for('admin_dashboard_route'))
+
+def get_complaint_details_unique(complaint_id): # This name must be UNIQUE
+    db = sqlite3.connect('complaint_assistance.db')
+    db.row_factory = sqlite3.Row 
+    cursor = db.cursor()
+    
+    # This defines 'complaint' so you don't get a NameError
+    cursor.execute("SELECT * FROM complaints WHERE id = ?", (complaint_id,))
+    complaint = cursor.fetchone()
+    db.close()
+
+    if complaint is None:
+        return "Complaint not found", 404
+
+    return render_template('view_complaint_details.html', complaint=complaint)
 
 @app.route('/admin_complaints')
 def admin_complaints():
@@ -535,3 +636,32 @@ if __name__ == '__main__':
         seed_data()
     # Usba gikan sa 8080 ngadto sa 5000
     app.run(debug=True, port=5000)
+
+
+@app.route('/logout')
+def logout():
+    # 1. Clear the user session
+    session.clear() 
+    
+    # 2. Redirect back to the login page
+    # Make sure 'login_route' matches the name of your login function
+    return redirect(url_for('login_route'))   
+
+@app.route('/admin/settings')
+def admin_settings():
+    # You can pass the admin's email or name here later
+    return render_template('admin_settings.html')
+
+@app.route('/student_dashboard')
+def student_dashboard():
+    # Connect to your database (consistent with your Lumiwords/Nexus projects)
+    db = sqlite3.connect('complaint_assistance.db')
+    db.row_factory = sqlite3.Row
+    cursor = db.cursor()
+    
+    # Fetch all complaints to display on the dashboard
+    cursor.execute("SELECT * FROM complaints")
+    all_complaints = cursor.fetchall()
+    db.close()
+    
+    return render_template('student_dashboard.html', complaints=all_complaints)

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Complaint Details - SCC</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 40px; color: #333; }
+        .details-card { background: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 6px solid #007bff; }
+        h2 { color: #007bff; margin-top: 0; font-size: 24px; }
+        .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85em; font-weight: bold; text-transform: uppercase; }
+        /* Dynamic colors based on status */
+        .pending { background: #fff3cd; color: #856404; }
+        .resolved { background: #d4edda; color: #155724; }
+        .description-box { background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; line-height: 1.6; border: 1px solid #eee; font-size: 15px; }
+        .back-link { text-decoration: none; color: #007bff; font-weight: bold; display: inline-block; margin-bottom: 20px; transition: 0.2s; }
+        .back-link:hover { color: #0056b3; }
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+        small { color: #888; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="details-card">
+        <a href="{{ url_for('student_notifications') }}" class="back-link">← Back to Notifications</a>
+        
+        <h2>Complaint #{{ complaint.id }}</h2>
+        <p><strong>Subject:</strong> {{ complaint.subject }}</p>
+        <p><strong>Status:</strong> 
+            <span class="status-badge {{ complaint.status.lower() }}">
+                {{ complaint.status }}
+            </span>
+        </p>
+        
+        <div class="description-box">
+            <strong>Complaint Description:</strong><br>
+            {{ complaint.description }}
+        </div>
+        
+        <small>Posted on: {{ complaint.date_posted }}</small>
+    </div>
+</body>
+</html>

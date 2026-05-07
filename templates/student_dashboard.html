@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        .complaint-box {
+            background-color: rgb(235, 235, 235); /* Your standard palette */
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer; /* Clickable aesthetic */
+        }
+    </style>
+</head>
+<body>
+    <h2>My Complaints</h2>
+    {% for row in complaints %}
+    <div class="complaint-box">
+        <p>ID: {{ row.id }} - {{ row.category }}</p>
+        <!-- This link must match the UNIQUE function name in app.py -->
+        <a href="{{ url_for('get_complaint_details_unique', complaint_id=row.id) }}">View Details</a>
+    </div>
+    {% endfor %}
+</body>
+</html>

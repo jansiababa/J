@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* DASHBOARD SPECIFIC STYLES */
         .admin-stat-row {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -19,7 +20,7 @@
             background: white;
             padding: 20px;
             border-radius: 15px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08); /* Humok nga shadow */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
             display: flex;
             align-items: center;
             gap: 15px;
@@ -36,7 +37,6 @@
         .admin-card .info p { font-size: 13px; color: #888; margin: 0; }
         .admin-card .info h3 { font-size: 22px; margin: 0; color: #333; }
 
-        /* Chart Section Layout */
         .charts-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -54,22 +54,62 @@
 
         .chart-box h4 { margin-bottom: 15px; font-size: 16px; color: #444; }
 
-        /* Button Styling */
-        .btn-view { background: #007bff; color: white; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; }
-        .btn-resolve { background: #ff4d4d; color: white; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; margin-left: 5px; }
+        .btn-view { background: #007bff; color: white; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 13px; }
+        .btn-resolve { background: #ff4d4d; color: white; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; margin-left: 5px; text-decoration: none; font-size: 13px; }
+
+        /* NEW: ACCOUNT DROPDOWN STYLING */
+        .account-wrapper {
+            position: relative;
+        }
+
+        #accountSubmenu {
+            display: none; /* Hidden by default */
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: white;
+            border-radius: 12px;
+            list-style: none;
+            padding: 10px 0;
+            width: 180px;
+            z-index: 1000;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            border: 1px solid #eee;
+        }
+
+        #accountSubmenu li a {
+            text-decoration: none;
+            color: #444;
+            display: block;
+            padding: 10px 20px;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        #accountSubmenu li a:hover {
+            background: #f8f9fa;
+            color: #FF3131;
+        }
+
+        #accountSubmenu hr {
+            border: 0;
+            border-top: 1px solid #eee;
+            margin: 5px 0;
+        }
     </style>
 </head>
 <body>
 
 <div class="dashboard-wrapper">
+    <!-- SIDEBAR SECTION -->
     <aside class="sidebar">
-                <div class="sidebar-header">
-                    <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
-                    <div class="brand">
-                        <h3>ST. CECILIA'S SCHOOL</h3>
-                        <p>COMPLAINT ASSISTANCE</p>
-                    </div>
-                </div>
+        <div class="sidebar-header">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+            <div class="brand">
+                <h3>ST. CECILIA'S SCHOOL</h3>
+                <p>COMPLAINT ASSISTANCE</p>
+            </div>
+        </div>
         <nav class="nav-menu">
             <ul>
                 <li class="active">
@@ -78,63 +118,27 @@
                         <span>Dashboard</span>
                     </a>
                 </li>
-
                 <li>
                     <a href="{{ url_for('admin_complaints') }}">
                         <i class="fas fa-envelope"></i>
                         <span>Complaints</span>
                     </a>
                 </li>
-
-                <!-- DEPARTMENTS MAIN -->
                 <li class="nav-item-dropdown">
-
                     <a href="{{ url_for('admin_departments') }}" class="dropdown-btn" onclick="toggleDeptDropdown(event)">
                         <i class="fas fa-building"></i>
                         <span>Departments</span>
                     </a>
-
                     <ul class="dropdown-container">
-                        <li>
-                            <a href="{{ url_for('academic_departments') }}">
-                                <i class="fas fa-graduation-cap sub-icon"></i>
-                                <span>Academic Department</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="{{ url_for('functional_departments') }}">
-                                <i class="fas fa-briefcase sub-icon"></i>
-                                <span>Functional Department</span>
-                            </a>
-                        </li>
+                        <li><a href="{{ url_for('academic_departments') }}"><i class="fas fa-graduation-cap sub-icon"></i><span>Academic Dept</span></a></li>
+                        <li><a href="{{ url_for('functional_departments') }}"><i class="fas fa-briefcase sub-icon"></i><span>Functional Dept</span></a></li>
                     </ul>
-
                 </li>
-
-                <li>
-                    <a href="{{ url_for('admin_categories') }}">
-                        <i class="fas fa-tags"></i>
-                        <span>Categories</span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="#">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>Reports</span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{ url_for('admin_settings') }}">
-                        <i class="fas fa-cog"></i>
-                        <span>Settings</span>
-                    </a>
-                </li>
-
+                <li><a href="{{ url_for('admin_categories') }}"><i class="fas fa-tags"></i><span>Categories</span></a></li>
+                <li><a href="#"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+                <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog"></i><span>Settings</span></a></li>
                 <li class="logout">
-                    <a href="{{ url_for('logout') }}">
+                    <a href="{{ url_for('logout') }}" onclick="confirmLogout(event)">
                         <i class="fas fa-sign-out-alt"></i>
                         <span>Logout</span>
                     </a>
@@ -143,20 +147,31 @@
         </nav>
     </aside>
 
+    <!-- MAIN PANEL SECTION -->
     <main class="main-panel">
         <header class="top-header">
             <div class="Home"><h2>Admin Dashboard</h2></div>
-            <div class="header-right">
+            <div class="header-right" style="display: flex; align-items: center; gap: 20px;">
                 <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Search"></div>
-                <img src="{{ url_for('static', filename='images/notifbell.png') }}" class="custom-bell">
-                <div class="user-meta">
+                <img src="{{ url_for('static', filename='images/notifbell.png') }}" class="custom-bell" style="width: 20px; cursor: pointer;">
+                
+                <!-- USER PROFILE WITH DROPDOWN -->
+                <div class="user-meta" style="display: flex; align-items: center; cursor: pointer; position: relative;" onclick="toggleAccountMenu()">
                     <div class="admin-avatar" style="width:35px; height:35px; background:#000; border-radius:50%;"></div>
-                    <span style="font-weight:600; margin-left:10px;">Admin</span>
+                    <span style="font-weight:600; margin-left:10px;">Admin <i class="fas fa-chevron-down" style="font-size: 10px; margin-left: 5px;"></i></span>
+                    
+                    <ul id="accountSubmenu">
+                        <li><a href="#"><i class="far fa-user-circle" style="margin-right: 10px;"></i> My Profile</a></li>
+                        <li><a href="{{ url_for('admin_settings') }}"><i class="fas fa-cog" style="margin-right: 10px;"></i> Settings</a></li>
+                        <hr>
+                        <li><a href="{{ url_for('logout') }}" onclick="confirmLogout(event)" style="color: #FF3131;"><i class="fas fa-sign-out-alt" style="margin-right: 10px;"></i> Logout</a></li>
+                    </ul>
                 </div>
             </div>
         </header>
 
         <div class="dashboard-content-wrapper" style="padding: 25px 40px;">
+            <!-- STAT CARDS -->
             <div class="admin-stat-row">
                 <div class="admin-card">
                     <i class="far fa-envelope"></i>
@@ -176,6 +191,7 @@
                 </div>
             </div>
 
+            <!-- CHARTS -->
             <div class="charts-container">
                 <div class="chart-box">
                     <h4>Complaints by Category</h4>
@@ -187,6 +203,7 @@
                 </div>
             </div>
 
+            <!-- RECENT COMPLAINTS TABLE -->
             <div class="table-container" style="background: white; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
                 <div class="table-header" style="padding: 20px; border-bottom: 1px solid #eee;">
                     <h3 style="margin:0;">Recent Complaints</h3>
@@ -202,63 +219,120 @@
                             <th style="padding: 15px;">Action</th>
                         </tr>
                     </thead>
-                   <tbody>
-    {% for complaint in complaints %}
-    <tr style="border-bottom: 1px solid #eee;">
-        <td style="padding: 15px;">#{{ complaint.id }}</td>
-        <td style="padding: 15px;"><strong>{{ complaint.student_name }}</strong></td>
-        <td style="padding: 15px;">{{ complaint.category }}</td>
-        <td style="padding: 15px;">
-            <span class="status-pill {{ (complaint.status or 'pending').lower() }}">
-                {{ complaint.status or 'Pending' }}
-            </span>
-        </td>
-        <td style="padding: 15px;">{{ complaint.date_posted }}</td>
-        <td style="padding: 15px;">
-            <a href="{{ url_for('admin_complaints_view', id=complaint.id) }}" class="btn-view" style="text-decoration: none; display: inline-block;">View</a>
-            <a href="{{ url_for('resolve_complaint', id=complaint.id) }}" class="btn-resolve" style="text-decoration: none; display: inline-block;">Resolve</a>
-        </td>
-    </tr>
-    {% endfor %}
-</tbody>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 15px;">#{{ complaint.id }}</td>
+                            <td style="padding: 15px;"><strong>{{ complaint.student_name }}</strong></td>
+                            <td style="padding: 15px;">{{ complaint.category }}</td>
+                            <td style="padding: 15px;">
+                                <span class="status-pill {{ (complaint.status or 'pending').lower() }}">
+                                    {{ complaint.status or 'Pending' }}
+                                </span>
+                            </td>
+                            <td style="padding: 15px;">{{ complaint.date_posted }}</td>
+                        <td style="padding: 15px;">
+ <td style="padding: 15px;">
+    <a href="{{ url_for('admin_complaints_view', id=complaint.id) }}" class="btn-view">View</a>
+    
+ <a href="{{ url_for('resolve_complaint', complaint_id=complaint.id) }}" class="btn-resolve">
+    Resolve
+</a>
+</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
                 </table>
             </div>
         </div>
     </main>
 </div>
 
+<!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    // --- CHART 1: BAR CHART ---
     const ctx1 = document.getElementById('categoryChart').getContext('2d');
     new Chart(ctx1, {
         type: 'bar',
         data: {
             labels: ['Faculty Affairs', 'SAO', 'Facility Issue', 'Student Life'],
-            datasets: [{ label: 'Complaints', data: [120, 90, 70, 50], backgroundColor: ['#818cf8', '#fbbf24', '#4ade80', '#38bdf8'], borderRadius: 5 }]
-        }
+            datasets: [{ 
+                label: 'Complaints', 
+                data: [120, 90, 70, 50], 
+                backgroundColor: ['#818cf8', '#fbbf24', '#4ade80', '#38bdf8'], 
+                borderRadius: 5 
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
     });
 
+    // --- CHART 2: LINE CHART ---
     const ctx2 = document.getElementById('trendChart').getContext('2d');
     new Chart(ctx2, {
         type: 'line',
         data: {
             labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-            datasets: [{ label: 'Trends', data: [30, 45, 35, 60, 75, 70], borderColor: '#a855f7', tension: 0.4, fill: false }]
-        }
+            datasets: [{ 
+                label: 'Trends', 
+                data: [30, 45, 35, 60, 75, 70], 
+                borderColor: '#a855f7', 
+                tension: 0.4, 
+                fill: false 
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
     });
 
-    // Toggle departments dropdown
-    function toggleDeptDropdown(event) {
-    // only prevent if clicking dropdown button itself, NOT links
-    if (event.target.tagName.toLowerCase() === 'a') return;
-
-    event.preventDefault();
-
-    const dropdown = event.target.closest('.nav-item-dropdown');
-    if (dropdown) {
-        dropdown.classList.toggle('active');
+    // --- FUNCTION: TOGGLE ACCOUNT MENU ---
+    function toggleAccountMenu() {
+        const submenu = document.getElementById('accountSubmenu');
+        if (submenu.style.display === "none" || submenu.style.display === "") {
+            submenu.style.display = "block";
+        } else {
+            submenu.style.display = "none";
+        }
     }
-}
+
+    // --- FUNCTION: LOGOUT VALIDATION ---
+    function confirmLogout(event) {
+        event.stopPropagation(); // Stop menu from closing when clicking inside
+        event.preventDefault();
+        const response = confirm("Are you sure you want to log out of the Admin Dashboard?");
+        if (response) {
+            window.location.href = event.currentTarget.getAttribute('href');
+        }
+    }
+
+    // --- FUNCTION: SIDEBAR DROPDOWN ---
+    function toggleDeptDropdown(event) {
+        if (event.target.tagName.toLowerCase() === 'a') return;
+        event.preventDefault();
+        const dropdown = event.target.closest('.nav-item-dropdown');
+        if (dropdown) { dropdown.classList.toggle('active'); }
+    }
+
+    // --- CLOSE DROPDOWN IF CLICKED OUTSIDE ---
+    window.onclick = function(event) {
+        if (!event.target.closest('.user-meta')) {
+            const submenu = document.getElementById('accountSubmenu');
+            if (submenu) submenu.style.display = 'none';
+        }
+    }
 </script>
 </body>
 </html>
+<table class="admin-table">
+    {% for complaint in complaints %}
+    <tr>
+        <td>#{{ complaint.id }}</td>
+        <td>{{ complaint.full_name }}</td>
+        <td><span class="badge-{{ complaint.status | lower }}">{{ complaint.status }}</span></td>
+        <td>
+            <a href="{{ url_for('resolve_complaint', complaint_id=complaint.id) }}" class="btn-resolve">
+                Resolve
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifications - SCC</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-red: #d32f2f;
+            --flat-gray: #ebebeb; /* Standard non-editable background */
+            --link-blue: #2196F3;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: #f9f9f9; margin: 0; padding: 40px; }
+        
+        .header-section h2 { margin: 0; font-weight: 600; }
+        .header-section p { color: #666; font-size: 14px; margin-top: 5px; }
+
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 25px 0; }
+        .tabs { display: flex; gap: 10px; }
+        .tab-btn { border: none; padding: 8px 20px; cursor: pointer; border-radius: 4px; background: none; }
+        .tab-btn.active { background: var(--link-blue); color: white; }
+
+        /* Flat Table Design */
+        .table-container { background: white; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: var(--flat-gray); }
+        th { padding: 12px 20px; text-align: left; font-size: 12px; text-transform: uppercase; color: #444; }
+        
+        .notif-row { border-bottom: 1px solid #eee; transition: 0.2s; }
+        .notif-row:hover { background: #fcfcfc; }
+        .notif-row.unread { background: #fffcfc; }
+        
+        .status-dot { width: 8px; height: 8px; background: var(--link-blue); border-radius: 50%; display: inline-block; margin-right: 10px; }
+        .view-btn { 
+            background: var(--link-blue); color: white; border: none; 
+            padding: 6px 20px; border-radius: 4px; cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <h2>Notifications</h2>
+        <p>here are your latest notifications.</p>
+    </div>
+
+    <div class="toolbar">
+        <div class="tabs">
+            <button class="tab-btn active">All</button>
+            <button class="tab-btn">unread <span style="color: var(--sidebar-red);">(1)</span></button>
+        </div>
+        <div style="font-size: 13px;">
+            <input type="checkbox" id="markAll"> <label for="markAll">Mark all as read</label>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>Timeline</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="notif-row unread">
+                    <td style="padding: 20px;">
+                        <span class="status-dot"></span>
+                        <div style="display: inline-block; vertical-align: top;">
+                            Complaint <b style="color: var(--link-blue);">#1250</b> has been marked as <b>Pending</b><br>
+                            <span style="font-size: 13px; color: #777;">Your complaint about the Teacher's issue is now Pending. We will review it shortly.</span>
+                        </div>
+                    </td>
+                    <td style="font-size: 13px; color: #777;">10 minutes ago</td>
+                    <td style="text-align: right; padding-right: 20px;">
+                        <button class="view-btn">View</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
+
+<!-- Inside your notifications loop -->
+<div class="notification-item">
+    <!-- ... other content ... -->
+    <div class="timeline-action">
+        <span>10 minutes ago</span>
+        <!-- Dynamic link using the complaint ID -->
+        <a href="{{ url_for('view_complaint', complaint_id=1250) }}" class="btn-view">View</a>
+    </div>
+</div>
+<div class="notification-list">
+    <h3 style="margin-bottom: 20px;">Recent Activity</h3>
+   <tbody>
+    {% for notification in notifications %}
+    <tr class="notif-row">
+        <td style="padding: 20px;">
+            <span class="status-dot"></span>
+            <div style="display: inline-block; vertical-align: top;">
+                Complaint <b style="color: var(--link-blue);">#{{ notification.id }}</b> 
+                has been marked as <b>{{ notification.status }}</b><br>
+                <span style="font-size: 13px; color: #777;">Check the latest update on your reported issue.</span>
+            </div>
+        </td>
+        <td style="font-size: 13px; color: #777;">10 minutes ago</td>
+        <td style="text-align: right; padding-right: 20px;">
+            <a href="{{ url_for('student_view_complaint', id=notification.id) }}" class="view-btn" style="text-decoration: none; display: inline-block;">
+                View
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>

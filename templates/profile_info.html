@@ -1,0 +1,69 @@
+<form method="POST" action="{{ url_for('profile_info') }}">
+    <div class="account-card" style="background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        
+        <div class="profile-header" style="display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #eee; padding-bottom: 25px; margin-bottom: 30px;">
+            <div class="avatar-icon" style="font-size: 60px;"><i class="fas fa-user-circle"></i></div>
+            <div class="header-info" style="flex-grow: 1;">
+                <h3 style="margin: 0;">{{ user.full_name }}</h3>
+                <p style="margin: 2px 0; color: #666;">{{ user.email }}</p>
+                <small style="color: #999;">Student ID: {{ user.student_id }}</small>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="editBtn" onclick="toggleEdit()" style="background: #3b82f6; color: white; border: none; padding: 8px 30px; border-radius: 6px; cursor: pointer;">Edit</button>
+                <button type="submit" id="saveBtn" style="display:none; background: #22c55e; color: white; border: none; padding: 8px 30px; border-radius: 6px; cursor: pointer;">Save</button>
+            </div>
+        </div>
+
+        <div class="form-grid" style="display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center;">
+            <label style="font-weight: 600;">Full Name:</label>
+            <input type="text" name="full_name" value="{{ user.full_name }}" class="flat-input editable" readonly>
+
+            <label style="font-weight: 600;">Student ID:</label>
+            <input type="text" value="{{ user.student_id }}" class="flat-input locked" readonly>
+
+            <label style="font-weight: 600;">Course & Year:</label>
+            <input type="text" name="course" value="{{ user.course or '' }}" class="flat-input editable" readonly>
+
+            <div style="grid-column: 1 / -1; border-top: 1px solid #eee; margin-top: 10px; padding-top: 20px;">
+                <h4 style="margin: 0;">Contact Info</h4>
+            </div>
+
+            <label style="font-weight: 600;">Email:</label>
+            <input type="text" value="{{ user.email }}" class="flat-input locked" readonly>
+
+            <label style="font-weight: 600;">Contact #:</label>
+            <input type="text" name="contact" value="{{ user.contact or '' }}" class="flat-input editable" readonly>
+        </div>
+    </div>
+</form>
+
+<style>
+    .flat-input {
+        background: #ebebeb; /* Your specific aesthetic */
+        border: 1px solid #ccc;
+        padding: 12px;
+        width: 100%;
+        border-radius: 6px;
+        outline: none;
+    }
+    .active-field { 
+        background: #fff !important; 
+        border: 1px solid #3b82f6 !important; 
+    }
+</style>
+
+<script>
+function toggleEdit() {
+    const inputs = document.querySelectorAll('.editable');
+    const editBtn = document.getElementById('editBtn');
+    const saveBtn = document.getElementById('saveBtn');
+
+    inputs.forEach(input => {
+        input.readOnly = false;
+        input.classList.add('active-field');
+    });
+
+    editBtn.style.display = 'none';
+    saveBtn.style.display = 'inline-block';
+}
+</script>
